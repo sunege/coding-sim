@@ -35,10 +35,10 @@ export default function CalculationPanel() {
 
   return (
     <div>
-      <h2 className="text-sm font-bold text-slate-600 mb-2">計算・判定エリア</h2>
-      <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 min-h-[5rem] flex items-center">
+      <h2 className="text-xs font-bold text-slate-500 mb-1.5">計算・判定エリア</h2>
+      <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 min-h-[3.25rem] flex items-center">
         {!calc ? (
-          <p className="text-slate-400 text-sm">
+          <p className="text-slate-400 text-xs">
             （計算式の代入や条件の判定を実行すると、ここに過程が表示されます）
           </p>
         ) : (
@@ -49,7 +49,7 @@ export default function CalculationPanel() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25 }}
-              className="font-mono text-lg flex flex-wrap items-center gap-x-3 gap-y-1"
+              className="font-mono text-base flex flex-wrap items-center gap-x-2.5 gap-y-1"
             >
               <Row label="式" value={calc.expr} className="text-slate-700" />
               <Arrow />
@@ -94,10 +94,10 @@ function Row({
 }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="text-xs text-slate-400 font-sans">{label}</span>
+      <span className="text-[10px] text-slate-400 font-sans">{label}</span>
       <span
         className={`${className} ${
-          boxed ? "px-3 py-1 rounded-lg bg-amber-100 border-2 border-amber-400" : ""
+          boxed ? "px-2 py-0.5 rounded-lg bg-amber-100 border-2 border-amber-400" : ""
         }`}
       >
         {value}

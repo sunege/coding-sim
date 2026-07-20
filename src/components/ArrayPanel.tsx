@@ -27,11 +27,11 @@ export default function ArrayPanel() {
 
   return (
     <div className="h-full">
-      <h2 className="text-sm font-bold text-slate-600 mb-2">配列</h2>
+      <h2 className="text-xs font-bold text-slate-500 mb-1.5">配列</h2>
       {arrays.length === 0 ? (
-        <p className="text-slate-400 text-sm">（まだ配列はありません）</p>
+        <p className="text-slate-400 text-xs">（まだ配列はありません）</p>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5">
           {arrays.map(([name, values]) => {
             const active = activeCells.filter((c) => c.name === name);
             const source = sourceCells.filter((c) => c.name === name);
@@ -85,7 +85,7 @@ function Cell({ value, highlight }: { value: Value; highlight: Highlight }) {
     <motion.div
       animate={highlight !== "none" ? { scale: [1, 1.18, 1] } : { scale: 1 }}
       transition={{ duration: 0.4 }}
-      className={`w-12 h-12 flex items-center justify-center border-2 rounded-md m-px font-mono ${style}`}
+      className={`w-10 h-10 flex items-center justify-center border-2 rounded-md m-px font-mono text-sm ${style}`}
     >
       <AnimatePresence mode="popLayout">
         <motion.span
@@ -120,12 +120,12 @@ function Row({
 }) {
   return (
     <div>
-      <span className="text-xs text-slate-500 font-mono">{name}</span>
-      <div className="flex mt-1">
+      <span className="text-[10px] text-slate-500 font-mono">{name}</span>
+      <div className="flex mt-0.5">
         {values.map((value, i) => (
           <div key={i} className="flex flex-col items-center">
             <Cell value={value} highlight={cellHighlight(i, undefined, active, source, base, sourceWhole)} />
-            <span className="text-xs text-slate-400 mt-1 font-mono">{i + base}</span>
+            <span className="text-[10px] leading-none text-slate-400 mt-0.5 font-mono">{i + base}</span>
           </div>
         ))}
       </div>
@@ -153,13 +153,13 @@ function Grid({
 
   return (
     <div>
-      <span className="text-xs text-slate-500 font-mono">{name}</span>
-      <div className="inline-block mt-1">
+      <span className="text-[10px] text-slate-500 font-mono">{name}</span>
+      <div className="inline-block mt-0.5">
         {/* 列の添字ラベル */}
         <div className="flex">
           <div className="w-5 shrink-0" />
           {Array.from({ length: colCount }, (_, c) => (
-            <div key={c} className="w-12 m-px text-center text-xs text-slate-400 font-mono">
+            <div key={c} className="w-10 m-px text-center text-[10px] text-slate-400 font-mono">
               {c + base}
             </div>
           ))}
@@ -167,7 +167,7 @@ function Grid({
         {rows.map((row, r) => (
           <div key={r} className="flex items-center">
             {/* 行の添字ラベル */}
-            <div className="w-5 shrink-0 text-right pr-1 text-xs text-slate-400 font-mono">
+            <div className="w-5 shrink-0 text-right pr-1 text-[10px] text-slate-400 font-mono">
               {r + base}
             </div>
             {row.map((value, c) => (

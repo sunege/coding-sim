@@ -294,9 +294,21 @@ class Parser {
   }
   private parseMul(): Expr {
     let left = this.parseUnary();
-    while (this.at("TIMES") || this.at("DIVIDE") || this.at("MOD")) {
+    while (
+      this.at("TIMES") ||
+      this.at("DIVIDE") ||
+      this.at("SLASH") ||
+      this.at("MOD")
+    ) {
       const t = this.advance();
-      const op = t.type === "TIMES" ? "×" : t.type === "DIVIDE" ? "÷" : "%";
+      const op =
+        t.type === "TIMES"
+          ? "×"
+          : t.type === "DIVIDE"
+            ? "÷"
+            : t.type === "SLASH"
+              ? "/"
+              : "%";
       left = { kind: "Binary", line: t.line, op, left, right: this.parseUnary() };
     }
     return left;
@@ -313,7 +325,7 @@ class Parser {
     switch (tok.type) {
       case "NUMBER":
         this.advance();
-        return { kind: "Number", line: tok.line, value: parseInt(tok.value, 10) };
+        return { kind: "Number", line: tok.line, value: Number(tok.value) };
       case "STRING":
         this.advance();
         return { kind: "String", line: tok.line, value: tok.value };

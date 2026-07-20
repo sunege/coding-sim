@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { compile } from "./index";
 import { ExecutionFrame } from "../types";
-import { SAMPLES } from "../samples";
+import { ALL_BUILTIN_SAMPLES, answerSource } from "../samples";
 
 const last = (frames: ExecutionFrame[]) => frames[frames.length - 1];
 // 終了フレームの直前（最終状態を持つ実フレーム）
@@ -22,6 +22,43 @@ x = x + y`;
     const { frames } = compile(src);
     const assigns = frames.filter((f) => f.animation?.type === "VariableAssignment");
     expect(assigns.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("小数・実数除算（÷ は商, / は実数）", () => {
+  it("小数リテラルを保持する", () => {
+    const { frames, error } = compile("x = 0.5\n表示する(x)");
+    expect(error).toBeUndefined();
+    expect(last(frames).output).toEqual(["0.5"]);
+  });
+  it("÷ は整数の商、/ は実数の除算", () => {
+    const { frames } = compile("表示する(7 ÷ 2)\n表示する(7 / 2)");
+    expect(last(frames).output).toEqual(["3", "3.5"]);
+  });
+  it("小数の乗算で半額計算ができる", () => {
+    const { frames } = compile("nebiki = 0.5\n表示する(400 × nebiki)");
+    expect(last(frames).output).toEqual(["200"]);
+  });
+  it("浮動小数点の誤差を丸めて表示する", () => {
+    const { frames } = compile("表示する(0.1 + 0.2)");
+    expect(last(frames).output).toEqual(["0.3"]);
+  });
+});
+
+describe("日本語の論理演算子（かつ・または）", () => {
+  it("かつ は and と同じ", () => {
+    const src = `x = 3
+もし x > 0 かつ x < 5 ならば:
+  表示する("A")`;
+    const { frames, error } = compile(src);
+    expect(error).toBeUndefined();
+    expect(last(frames).output).toEqual(["A"]);
+  });
+  it("または は or と同じ", () => {
+    const src = `x = 9
+もし x < 0 または x > 5 ならば:
+  表示する("B")`;
+    expect(last(compile(src).frames).output).toEqual(["B"]);
   });
 });
 
@@ -485,11 +522,108 @@ i を 0 から 要素数(data) - 1 まで 1 ずつ増やしながら繰り返す
 });
 
 describe("全プリセットがエラーなく実行できる", () => {
-  for (const s of SAMPLES) {
+  for (const s of ALL_BUILTIN_SAMPLES) {
     it(`${s.category} / ${s.title}`, () => {
-      expect(compile(s.source).error).toBeUndefined();
+      // 穴埋めはマーカーを含むので、正解を埋めた版で実行できることを確かめる
+      // 問題ごとに添字基準（arrayBase）が指定されていれば尊重する
+      expect(compile(answerSource(s), s.arrayBase ?? 0).error).toBeUndefined();
     });
   }
+});
+
+describe("模擬問題（第3問）は正解を埋めると想定の出力になる", () => {
+  // 「エラーなく実行できる」だけでは穴埋めの正解ロジックを検証できないため、
+  // 各大問の要になる問の出力を確認する（模擬1=集計/最多、模擬2=待ち時間、模擬3=総当たり）。
+  const outOf = (id: string) => {
+    const s = ALL_BUILTIN_SAMPLES.find((x) => x.id === id)!;
+    const { frames, error } = compile(answerSource(s), s.arrayBase ?? 1);
+    expect(error).toBeUndefined();
+    return last(frames).output.join(" ");
+  };
+
+  it("模擬1問2: 得票集計 Count = [1, 4, 1, 4]", () => {
+    expect(outOf("mock1-q2")).toContain("[1, 4, 1, 4]");
+  });
+  it("模擬1問3: 当選は候補2・得票数4", () => {
+    const out = outOf("mock1-q3");
+    expect(out).toContain("当選は候補2");
+    expect(out).toContain("得票数4");
+  });
+  it("模擬2問2: 各客の待ち時間 Wait = [0, 4, 6, 11, 14]", () => {
+    expect(outOf("mock2-q2")).toContain("[0, 4, 6, 11, 14]");
+  });
+  it("模擬2問3: レジ3台での最大待ち時間は5", () => {
+    expect(outOf("mock2-q3")).toContain("最大待ち時間5");
+  });
+  it("模擬3問2: 各チームの勝ち数 Win = [2, 2, 2, 0]", () => {
+    expect(outOf("mock3-q2")).toContain("[2, 2, 2, 0]");
+  });
+  it("模擬3問3: 最多勝ち数2・該当チーム数3（三つどもえ）", () => {
+    const out = outOf("mock3-q3");
+    expect(out).toContain("最多勝ち数2");
+    expect(out).toContain("該当チーム数3");
+  });
+  it("模擬4問2: 380円は7枚", () => {
+    expect(outOf("mock4-q2")).toContain("枚数7");
+  });
+  it("模擬4問3: 釣り銭込みで上手な支払額512・合計枚数5（試作問題型）", () => {
+    const out = outOf("mock4-q3");
+    expect(out).toContain("上手な支払額512");
+    expect(out).toContain("合計枚数5");
+  });
+  it("模擬5問2: 平均30・真夏日3", () => {
+    const out = outOf("mock5-q2");
+    expect(out).toContain("平均30");
+    expect(out).toContain("真夏日3");
+  });
+  it("模擬5問3: 平均より高い日数2", () => {
+    expect(outOf("mock5-q3")).toContain("平均より高い日数2");
+  });
+  it("模擬6問2: 評定 [3, 4, 2, 5, 1, 4]", () => {
+    expect(outOf("mock6-q2")).toContain("[3, 4, 2, 5, 1, 4]");
+  });
+  it("模擬6問3: 評価ラベル [B, A, C, S, D, A]（文字列変換表）", () => {
+    expect(outOf("mock6-q3")).toContain("[B, A, C, S, D, A]");
+  });
+  it("模擬6問4: 評定平均(切り上げ)4・評価A", () => {
+    const out = outOf("mock6-q4");
+    expect(out).toContain("評定平均（端数切り上げ）4");
+    expect(out).toContain("評価A");
+  });
+  it("模擬7問2: 二分探索で位置7", () => {
+    expect(outOf("mock7-q2")).toContain("位置7");
+  });
+  it("模擬7問3: 位置2・比較回数2", () => {
+    const out = outOf("mock7-q3");
+    expect(out).toContain("位置2");
+    expect(out).toContain("比較回数2");
+  });
+  it("模擬8問2: 降順ソート [60, 52, 49, 45, 38]", () => {
+    expect(outOf("mock8-q2")).toContain("[60, 52, 49, 45, 38]");
+  });
+  it("模擬8問3: 中央値49・範囲22", () => {
+    const out = outOf("mock8-q3");
+    expect(out).toContain("中央値49");
+    expect(out).toContain("範囲22");
+  });
+  it("模擬9問2: 列ごとの空席 [2, 3, 3]", () => {
+    expect(outOf("mock9-q2")).toContain("[2, 3, 3]");
+  });
+  it("模擬9問3: 最も空いた列2・空席数3", () => {
+    const out = outOf("mock9-q3");
+    expect(out).toContain("最も空いた列2");
+    expect(out).toContain("空席数3");
+  });
+  it("模擬10問2: 日数6・閲覧数24300", () => {
+    const out = outOf("mock10-q2");
+    expect(out).toContain("日数6");
+    expect(out).toContain("閲覧数24300");
+  });
+  it("模擬10問3: 累計36400・日数6", () => {
+    const out = outOf("mock10-q3");
+    expect(out).toContain("累計36400");
+    expect(out).toContain("日数6");
+  });
 });
 
 describe("エラー処理", () => {

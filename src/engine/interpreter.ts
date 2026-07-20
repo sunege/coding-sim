@@ -568,7 +568,10 @@ class Interpreter {
         return a * b;
       case "÷":
         if (b === 0) throw new RuntimeError(line, "0で割ることはできません");
-        return Math.trunc(a / b); // 整数の商（型方針が「整数」のため）
+        return Math.trunc(a / b); // 整数の商（共通テストの「÷」は商）
+      case "/":
+        if (b === 0) throw new RuntimeError(line, "0で割ることはできません");
+        return a / b; // 実数の除算（7 / 2 → 3.5）
       case "%":
         if (b === 0) throw new RuntimeError(line, "0で割った余りは求められません");
         return a % b;
@@ -636,5 +639,9 @@ function truthy(v: EvalValue): boolean {
 function fmt(v: EvalValue): string {
   if (typeof v === "boolean") return v ? "真" : "偽";
   if (Array.isArray(v)) return `[${v.map(fmt).join(", ")}]`;
+  // 小数の浮動小数点誤差（0.30000000000000004 等）を丸めて表示する
+  if (typeof v === "number" && !Number.isInteger(v)) {
+    return String(Number(v.toFixed(10)));
+  }
   return String(v);
 }

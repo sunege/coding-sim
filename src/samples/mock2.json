@@ -1,0 +1,113 @@
+{
+  "format": "coding-sim-problemset",
+  "version": 1,
+  "title": "模擬問題2（待ち時間・割当）",
+  "problems": [
+    {
+      "id": "mock2-q1",
+      "category": "第3問 レジの待ち時間",
+      "title": "問1 待ち時間を考える",
+      "description": "3番目の客の待ち時間を手で求めてマークする",
+      "arrayBase": 1,
+      "leadText": "文化祭の模擬店にレジが1台ある。客は到着順に1列に並び、前の客の会計がすべて終わってから自分の会計が始まる。i番目の客の会計にかかる時間（分）は配列 Time に入っている。配列の添字は1から始まる。\n\n問1：3番目の客は、並び始めてから自分の会計が始まるまで何分待つか。手で求めて空欄【1】にマークしよう。",
+      "source": "Time = [4, 2, 5, 3, 6]\n表示する(Time)\n表示する(\"3番目の客の待ち時間（あなたの答え）\", 【1】)",
+      "blanks": [
+        {
+          "label": "空欄1（3番目の客の待ち時間）",
+          "options": [
+            "4",
+            "6",
+            "11",
+            "2"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=②6分。3番目の客は1番目(4分)と2番目(2分)の会計が終わるのを待つので 4+2=6分。『自分より前の客の会計時間の合計＝待ち時間』という規則を、問2でプログラムにする。"
+    },
+    {
+      "id": "mock2-q2",
+      "category": "第3問 レジの待ち時間",
+      "title": "問2 各客の待ち時間（穴埋め）",
+      "description": "経過時間を累積して待ち時間を配列に記録",
+      "arrayBase": 1,
+      "leadText": "問2：客1人ずつの待ち時間を配列 Wait に記録する。変数 keika に『レジがそれまでに使った合計時間』をため、i番目の客の待ち時間はその時点の keika に等しい。記録したら keika にその客の会計時間を足して次の客に進む。空欄【1】〜【3】を埋めよ。配列の添字は1から始まる。\n\nヒント：最初の客は待たない（待ち時間0）。keika の最初の値をどうすべきか考えよう。",
+      "source": "Time = [4, 2, 5, 3, 6]\nkyaku = 5\nWait = [0, 0, 0, 0, 0]\nkeika = 【1】\ni を 1 から kyaku まで 1 ずつ増やしながら繰り返す:\n  Wait[i] = 【2】\n  keika = 【3】\n表示する(Wait)",
+      "blanks": [
+        {
+          "label": "空欄1（keika の最初の値）",
+          "options": [
+            "0",
+            "1",
+            "Time[1]",
+            "kyaku"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄2（Wait[i] =）",
+          "options": [
+            "Time[i]",
+            "keika",
+            "keika + Time[i]",
+            "Wait[i] + Time[i]"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄3（keika =）",
+          "options": [
+            "keika + Time[i]",
+            "keika + Wait[i]",
+            "Time[i]",
+            "keika + 1"
+          ],
+          "answer": 0
+        }
+      ],
+      "answer": "空欄1=①0, 空欄2=②keika, 空欄3=①keika + Time[i] → Wait は [0, 4, 6, 11, 14]。最初の客は待ち時間0で、最後の客は14分待つ。『記録してから足す』順番が要。"
+    },
+    {
+      "id": "mock2-q3",
+      "category": "第3問 レジの待ち時間",
+      "title": "問3 レジ3台に振り分ける（穴埋め）",
+      "description": "最も早く空くレジに客を割り当て最大待ち時間を求める",
+      "arrayBase": 1,
+      "leadText": "問3：混雑を減らすためレジを3台に増やし、客も7人に増えた。各レジが次に空く時刻を配列 Free（3台ぶん、初期値0）で管理する。客は到着順に、そのとき『最も早く空くレジ』に並ぶ。その客の待ち時間はそのレジが空く時刻に等しく、並んだレジの空く時刻はその客の会計時間ぶんだけ遅くなる。全員のうち最大の待ち時間 saidai を求めて表示する。空欄【1】〜【3】を埋めよ。配列の添字は1から始まる。\n\nヒント：内側の繰り返し（r を 2 から daisu まで）で、Free が最も小さい（いちばん早く空く）レジの番号を hayai に探している。『最も早く空く係に仕事を割り当てる』考え方は2025年本試験第3問（合宿の担当割当）と同じ。",
+      "source": "Time = [4, 2, 5, 3, 6, 1, 4]\nkyaku = 7\ndaisu = 3\nFree = [0, 0, 0]\nsaidai = 0\ni を 1 から kyaku まで 1 ずつ増やしながら繰り返す:\n  hayai = 1\n  r を 2 から daisu まで 1 ずつ増やしながら繰り返す:\n    もし 【1】 ならば:\n      hayai = r\n  matite = 【2】\n  もし matite > saidai ならば:\n    saidai = matite\n  Free[hayai] = 【3】\n表示する(\"最大待ち時間\", saidai)",
+      "blanks": [
+        {
+          "label": "空欄1（もし … ならば hayai=r）",
+          "options": [
+            "Free[r] > Free[hayai]",
+            "Free[r] < Free[hayai]",
+            "Free[r] < Free[i]",
+            "r < hayai"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄2（matite =）",
+          "options": [
+            "Free[hayai]",
+            "Time[i]",
+            "saidai",
+            "Free[i]"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄3（Free[hayai] =）",
+          "options": [
+            "Free[hayai] + Time[i]",
+            "matite",
+            "Time[i]",
+            "Free[hayai] + 1"
+          ],
+          "answer": 0
+        }
+      ],
+      "answer": "空欄1=②Free[r] < Free[hayai], 空欄2=①Free[hayai], 空欄3=①Free[hayai] + Time[i] → 最大待ち時間は5分。客を3台に分散するので、1台のとき（問2の最大14分）より大きく減る。内側の繰り返しは『配列の最小値（最も早く空くレジ）を探す』処理そのもの。"
+    }
+  ]
+}

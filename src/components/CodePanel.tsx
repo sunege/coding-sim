@@ -3,7 +3,7 @@ import { useSimulatorStore } from "../store/useSimulatorStore";
 import ArrayBaseToggle from "./ArrayBaseToggle";
 
 // 行の [start, end) の部分を濃いハイライトで表示する
-function highlightSpan(line: string, [start, end]: [number, number]) {
+export function highlightSpan(line: string, [start, end]: [number, number]) {
   const s = Math.max(0, Math.min(start, line.length));
   const e = Math.max(s, Math.min(end, line.length));
   return (
@@ -17,7 +17,7 @@ function highlightSpan(line: string, [start, end]: [number, number]) {
 
 export default function CodePanel() {
   const source = useSimulatorStore((s) => s.source);
-  const setSource = useSimulatorStore((s) => s.setSource);
+  const editSource = useSimulatorStore((s) => s.editSource);
   const frames = useSimulatorStore((s) => s.frames);
   const currentStep = useSimulatorStore((s) => s.currentStep);
 
@@ -56,7 +56,7 @@ export default function CodePanel() {
         {running && (
           <button
             className="text-xs px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700"
-            onClick={() => setSource(source)}
+            onClick={() => editSource(source)}
           >
             編集に戻る
           </button>
@@ -100,7 +100,7 @@ export default function CodePanel() {
           className="font-mono text-sm bg-slate-900 text-slate-100 rounded-lg p-3 flex-1 resize-none outline-none focus:ring-2 focus:ring-amber-400"
           spellCheck={false}
           value={source}
-          onChange={(e) => setSource(e.target.value)}
+          onChange={(e) => editSource(e.target.value)}
         />
       )}
     </div>

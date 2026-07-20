@@ -1,0 +1,123 @@
+{
+  "format": "coding-sim-problemset",
+  "version": 1,
+  "title": "模擬問題4（硬貨・釣り銭の最小化）",
+  "problems": [
+    {
+      "id": "mock4-q1",
+      "category": "第3問 上手な硬貨の払い方",
+      "title": "問1 硬貨の枚数を考える",
+      "description": "380円を最少枚数で支払う枚数を手で求めてマークする",
+      "arrayBase": 1,
+      "leadText": "レジでちょうどの金額を支払うとき、硬貨の枚数はできるだけ少なくしたい。使える硬貨は 500・100・50・10・5・1 円の6種類で、配列 Kouka に高い順に入っている。どの硬貨も十分な枚数を持っているとする。配列の添字は1から始まる。\n\n問1：380円をちょうど支払うときの最少の硬貨枚数を手で求め、空欄【1】にマークしよう。（高い硬貨からできるだけ多く使うとよい）",
+      "source": "Kouka = [500, 100, 50, 10, 5, 1]\n表示する(Kouka)\n表示する(\"380円の最少枚数（あなたの答え）\", 【1】)",
+      "blanks": [
+        {
+          "label": "空欄1（380円の最少枚数）",
+          "options": [
+            "6",
+            "7",
+            "8",
+            "5"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=②7枚。100円×3＝300、50円×1＝350、10円×3＝380。合計 3+1+3=7枚。『高い硬貨から、残額で使えるだけ使う』方針を問2でプログラムにする。"
+    },
+    {
+      "id": "mock4-q2",
+      "category": "第3問 上手な硬貨の払い方",
+      "title": "問2 最少枚数を求める（穴埋め）",
+      "description": "商 ÷ と余り % で高額硬貨から使う",
+      "arrayBase": 1,
+      "leadText": "問2：金額 kingaku をちょうど支払う最少の硬貨枚数を求める。残額 nokori を高い硬貨から順に見て、その硬貨を『使えるだけ』使う。使える枚数は 残額 ÷ 硬貨（商）、残りは 残額 % 硬貨（余り）で求まる。合計枚数 maisu を表示する。空欄【1】〜【3】を埋めよ。配列の添字は1から始まる。\n\nヒント：÷ は商（整数）、% は余り。この一連の計算は、試作問題で登場した関数『枚数(金額)』の中身に当たる。問3でもこの計算を2回使う。",
+      "source": "Kouka = [500, 100, 50, 10, 5, 1]\nshurui = 6\nkingaku = 380\nnokori = 【1】\nmaisu = 0\ni を 1 から shurui まで 1 ずつ増やしながら繰り返す:\n  maisu = maisu + 【2】\n  nokori = 【3】\n表示する(\"枚数\", maisu)",
+      "blanks": [
+        {
+          "label": "空欄1（nokori の最初の値）",
+          "options": [
+            "kingaku",
+            "0",
+            "Kouka[1]",
+            "maisu"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄2（maisu = maisu +）",
+          "options": [
+            "nokori % Kouka[i]",
+            "nokori ÷ Kouka[i]",
+            "Kouka[i] ÷ nokori",
+            "nokori ÷ Kouka[shurui]"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄3（nokori =）",
+          "options": [
+            "nokori ÷ Kouka[i]",
+            "nokori % Kouka[i]",
+            "nokori - Kouka[i]",
+            "nokori % Kouka[shurui]"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=①kingaku, 空欄2=②nokori ÷ Kouka[i], 空欄3=②nokori % Kouka[i] → 枚数7。100円3枚・50円1枚・10円3枚。÷（商）で枚数、%（余り）で残額を求めるのが要。"
+    },
+    {
+      "id": "mock4-q3",
+      "category": "第3問 上手な硬貨の払い方",
+      "title": "問3 釣り銭も含めて上手に払う（穴埋め）",
+      "description": "支払う枚数＋釣り銭の枚数の合計が最少の払い方を探す",
+      "arrayBase": 1,
+      "leadText": "問3：462円の買い物を考える。462円ちょうど払うと硬貨は8枚も必要だが、500円玉1枚で払うと釣り銭38円が7枚返ってきて合計8枚。では512円払うと？　このように『支払う硬貨の枚数と受け取る釣り銭の枚数の合計』が最少になる払い方を上手な払い方と呼ぶことにする（試作問題と同じ考え方）。釣り銭は 支払額 − 代金 で、店は釣り銭を最少枚数で返すとする。候補の支払額は配列 Harai に入れてあり、プログラムは前半の繰り返しで支払いの枚数を、後半の繰り返しで釣り銭の枚数を（どちらも問2と同じ計算で）maisu に合算し、合計が最少の支払額 yoi を求める。空欄【1】〜【4】を埋めよ。配列の添字は1から始まる。",
+      "source": "Kouka = [500, 100, 50, 10, 5, 1]\nshurui = 6\nkakaku = 462\nHarai = [462, 465, 470, 500, 512]\nkosu = 5\nyoi = 0\nsaisyo = 99\nk を 1 から kosu まで 1 ずつ増やしながら繰り返す:\n  maisu = 0\n  nokori = Harai[k]\n  i を 1 から shurui まで 1 ずつ増やしながら繰り返す:\n    maisu = maisu + nokori ÷ Kouka[i]\n    nokori = nokori % Kouka[i]\n  tsuri = 【1】\n  nokori = 【2】\n  i を 1 から shurui まで 1 ずつ増やしながら繰り返す:\n    maisu = maisu + nokori ÷ Kouka[i]\n    nokori = nokori % Kouka[i]\n  もし 【3】 ならば:\n    saisyo = maisu\n    yoi = 【4】\n表示する(\"上手な支払額\", yoi)\n表示する(\"合計枚数\", saisyo)",
+      "blanks": [
+        {
+          "label": "空欄1（tsuri =）",
+          "options": [
+            "Harai[k] - kakaku",
+            "kakaku - Harai[k]",
+            "Harai[k]",
+            "kakaku"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄2（nokori =）",
+          "options": [
+            "tsuri",
+            "kakaku",
+            "Harai[k]",
+            "0"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄3（もし … ならば）",
+          "options": [
+            "maisu > saisyo",
+            "maisu < saisyo",
+            "maisu == saisyo",
+            "Harai[k] < saisyo"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄4（yoi =）",
+          "options": [
+            "k",
+            "Harai[k]",
+            "tsuri",
+            "kakaku"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=①Harai[k] - kakaku, 空欄2=①tsuri, 空欄3=②maisu < saisyo, 空欄4=②Harai[k] → 上手な支払額512・合計枚数5。462円ちょうどは8枚、500円玉1枚は釣り銭38円が7枚で合計8枚だが、512円なら支払い4枚＋釣り銭50円玉1枚の合計5枚で済む。候補を全部試して最小を選ぶ（全探索）のが要。"
+    }
+  ]
+}

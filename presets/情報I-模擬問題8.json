@@ -1,0 +1,103 @@
+{
+  "format": "coding-sim-problemset",
+  "version": 1,
+  "title": "模擬問題8（整列・選択ソート）",
+  "problems": [
+    {
+      "id": "mock8-q1",
+      "category": "第3問 記録の並べ替え",
+      "title": "問1 1位の記録を見つける",
+      "description": "最大の記録を手で見つけてマークする",
+      "arrayBase": 1,
+      "leadText": "5人の選手の記録（点）が配列 Kiroku に入っている。この記録を大きい順（降順）に並べ替えて順位表を作りたい。配列の添字は1から始まる。\n\n問1：まず1位（最大の記録）はいくつか、手で見つけて空欄【1】にマークしよう。",
+      "source": "Kiroku = [45, 52, 38, 60, 49]\n表示する(Kiroku)\n表示する(\"1位の記録（あなたの答え）\", 【1】)",
+      "blanks": [
+        {
+          "label": "空欄1（1位の記録）",
+          "options": [
+            "52",
+            "60",
+            "49",
+            "45"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=②60（4番目の選手）。『残りの中から最大を選んで前に置く』をくり返す選択ソートを問2でプログラムにする。"
+    },
+    {
+      "id": "mock8-q2",
+      "category": "第3問 記録の並べ替え",
+      "title": "問2 大きい順に並べ替える（穴埋め）",
+      "description": "選択ソートで降順に整列する",
+      "arrayBase": 1,
+      "leadText": "問2：選択ソートで Kiroku を降順（大きい順）に並べ替える。i番目の位置を決めるために、まず『今の候補』としてi番目自身を覚え、その後ろから最大の要素を探して（位置を saidai に）、i番目と交換する。交換には一時変数 tmp を使う。空欄【1】〜【3】を埋めよ。配列の添字は1から始まる。\n\nヒント：降順なので『より大きい』ものを探す。交換は3手（tmp に退避 → 上書き → tmp を戻す）。",
+      "source": "Kiroku = [45, 52, 38, 60, 49]\nninzu = 5\ni を 1 から ninzu - 1 まで 1 ずつ増やしながら繰り返す:\n  saidai = 【1】\n  j を i + 1 から ninzu まで 1 ずつ増やしながら繰り返す:\n    もし 【2】 ならば:\n      saidai = j\n  tmp = Kiroku[i]\n  Kiroku[i] = Kiroku[saidai]\n  Kiroku[saidai] = 【3】\n表示する(Kiroku)",
+      "blanks": [
+        {
+          "label": "空欄1（saidai の最初の値）",
+          "options": [
+            "i",
+            "1",
+            "ninzu",
+            "j"
+          ],
+          "answer": 0
+        },
+        {
+          "label": "空欄2（もし … ならば）",
+          "options": [
+            "Kiroku[j] < Kiroku[saidai]",
+            "Kiroku[j] > Kiroku[saidai]",
+            "Kiroku[j] > Kiroku[i]",
+            "j > saidai"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄3（Kiroku[saidai] =）",
+          "options": [
+            "Kiroku[i]",
+            "tmp",
+            "Kiroku[saidai]",
+            "saidai"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=①i, 空欄2=②Kiroku[j] > Kiroku[saidai], 空欄3=②tmp → Kiroku は [60, 52, 49, 45, 38]。比較相手は『今までで最大の候補 Kiroku[saidai]』であって Kiroku[i] ではない点、交換の最後に tmp（退避しておいた元の値）を戻す点が要。"
+    },
+    {
+      "id": "mock8-q3",
+      "category": "第3問 記録の並べ替え",
+      "title": "問3 中央値と範囲を求める（穴埋め）",
+      "description": "まん中の順位の式と、最小値の添字を考える",
+      "arrayBase": 1,
+      "leadText": "問3：降順に並べ替えた後の Kiroku から、中央値（まん中の順位の記録）と範囲（最大値−最小値）を求める。まん中の順位は人数から計算する。降順なので最大値は先頭 Kiroku[1]、最小値は末尾にある。空欄【1】【2】を埋めよ。配列の添字は1から始まる。\n\nヒント：人数が5なら、まん中は3番目。まん中の順位を式で表すとどうなるか。また、添字が1から始まるとき、末尾（最小値）の添字は ninzu か ninzu − 1 か、よく考えよう。",
+      "source": "Kiroku = [60, 52, 49, 45, 38]\nninzu = 5\nmannaka = 【1】\nchuuou = Kiroku[mannaka]\nhaba = Kiroku[1] - Kiroku[【2】]\n表示する(\"中央値\", chuuou)\n表示する(\"範囲\", haba)",
+      "blanks": [
+        {
+          "label": "空欄1（mannaka =）",
+          "options": [
+            "ninzu ÷ 2",
+            "(ninzu + 1) ÷ 2",
+            "(ninzu - 1) ÷ 2",
+            "ninzu"
+          ],
+          "answer": 1
+        },
+        {
+          "label": "空欄2（Kiroku[ … ]＝最小値）",
+          "options": [
+            "ninzu - 1",
+            "ninzu",
+            "1",
+            "mannaka"
+          ],
+          "answer": 1
+        }
+      ],
+      "answer": "空欄1=②(ninzu + 1) ÷ 2（=3番目）, 空欄2=②ninzu → 中央値49、範囲22（最大60 − 最小 Kiroku[5]=38）。末尾の添字は ninzu−1 ではなく ninzu（1始まりで要素数ぶんの位置）。"
+    }
+  ]
+}

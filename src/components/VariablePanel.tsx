@@ -25,11 +25,11 @@ export default function VariablePanel() {
 
   return (
     <div className="h-full">
-      <h2 className="text-sm font-bold text-slate-600 mb-2">変数</h2>
+      <h2 className="text-xs font-bold text-slate-500 mb-1.5">変数</h2>
       {entries.length === 0 && !ghostName ? (
-        <p className="text-slate-400 text-sm">（まだ変数はありません）</p>
+        <p className="text-slate-400 text-xs">（まだ変数はありません）</p>
       ) : (
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-x-2.5 gap-y-1.5">
           <AnimatePresence>
             {entries.map(([name, value]) => {
               const isActive = name === activeName;
@@ -44,7 +44,7 @@ export default function VariablePanel() {
                   exit={{ opacity: 0, scale: 0.8 }}
                   className="flex flex-col items-center"
                 >
-                  <span className="text-xs text-slate-500 mb-1 font-mono">{name}</span>
+                  <span className="text-[10px] leading-none text-slate-500 mb-0.5 font-mono">{name}</span>
                   <motion.div
                     animate={
                       isActive
@@ -54,7 +54,7 @@ export default function VariablePanel() {
                         : { scale: 1 }
                     }
                     transition={{ duration: 0.4 }}
-                    className={`min-w-[3.5rem] h-14 px-3 flex items-center justify-center rounded-lg border-2 font-mono text-lg ${
+                    className={`min-w-[2.75rem] h-9 px-2.5 flex items-center justify-center rounded-lg border-2 font-mono text-base ${
                       isActive
                         ? "border-amber-500 bg-amber-100 text-amber-900"
                         : isSource
@@ -86,8 +86,8 @@ export default function VariablePanel() {
                 exit={{ opacity: 0, scale: 0.8 }}
                 className="flex flex-col items-center"
               >
-                <span className="text-xs text-slate-500 mb-1 font-mono">{ghostName}</span>
-                <div className="min-w-[3.5rem] h-14 px-3 flex items-center justify-center rounded-lg border-2 border-dashed border-amber-500 bg-amber-50 text-amber-400 font-mono text-lg">
+                <span className="text-[10px] leading-none text-slate-500 mb-0.5 font-mono">{ghostName}</span>
+                <div className="min-w-[2.75rem] h-9 px-2.5 flex items-center justify-center rounded-lg border-2 border-dashed border-amber-500 bg-amber-50 text-amber-400 font-mono text-base">
                   ?
                 </div>
               </motion.div>

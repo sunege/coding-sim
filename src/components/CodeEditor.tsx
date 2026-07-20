@@ -157,7 +157,7 @@ function HelpButton({
 
 export default function CodeEditor() {
   const source = useSimulatorStore((s) => s.source);
-  const setSource = useSimulatorStore((s) => s.setSource);
+  const editSource = useSimulatorStore((s) => s.editSource);
   const error = useSimulatorStore((s) => s.error);
   const ref = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -182,7 +182,7 @@ export default function CodeEditor() {
 
   const applyEdit = (value: string, selStart: number, selEnd: number) => {
     pendingSel.current = [selStart, selEnd];
-    setSource(value);
+    editSource(value);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -192,7 +192,7 @@ export default function CodeEditor() {
     if (converted !== value) {
       pendingSel.current = [selectionStart, selectionEnd];
     }
-    setSource(converted);
+    editSource(converted);
   };
 
   // カーソル位置にテキストを挿入する。execCommand を使うことで通常のタイプ入力と
@@ -270,9 +270,9 @@ export default function CodeEditor() {
   };
 
   return (
-    <div className="flex flex-col gap-3 h-full">
-      {/* エディタ */}
-      <div className="bg-white rounded-xl border border-slate-200 p-3 flex-1 flex flex-col min-h-0">
+    <div className="flex flex-col lg:flex-row gap-3 h-full min-h-0">
+      {/* エディタ（できるだけ広く） */}
+      <div className="bg-white rounded-xl border border-slate-200 p-3 flex-1 min-w-0 flex flex-col min-h-0">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-bold text-slate-600">コード（編集中）</h2>
           <ArrayBaseToggle />
@@ -308,16 +308,16 @@ export default function CodeEditor() {
         </div>
       </div>
 
-      {/* 入力補助 */}
-      <div className="bg-white rounded-xl border border-slate-200 p-3 shrink-0">
+      {/* 入力補助（右列。狭い画面ではエディタの下） */}
+      <aside className="bg-white rounded-xl border border-slate-200 p-3 shrink-0 lg:w-72 lg:overflow-y-auto">
         <h2 className="text-sm font-bold text-slate-600 mb-2">
           構文の入力補助
-          <span className="font-normal text-xs text-slate-400 ml-2">
+          <span className="block font-normal text-xs text-slate-400 mt-0.5">
             ボタンにマウスを乗せると挿入されるコードが表示されます
           </span>
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-x-4 gap-y-3">
           <div>
             <h3 className="text-xs font-bold text-slate-500 mb-1">条件分岐</h3>
             <div className="flex flex-wrap gap-2">
@@ -371,7 +371,7 @@ export default function CodeEditor() {
           <code className="font-mono">*</code> は <code className="font-mono">×</code>、
           <code className="font-mono">/</code> は <code className="font-mono">÷</code> に自動変換されます。
         </p>
-      </div>
+      </aside>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function ExplanationPanel() {
   }
 
   return (
-    <div className="rounded-lg bg-white border border-slate-200 p-3 min-h-[3rem] flex items-center">
+    <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 flex items-center">
       <AnimatePresence mode="wait">
         <motion.p
           key={frame?.step ?? -1}
@@ -25,7 +25,7 @@ export default function ExplanationPanel() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -8 }}
           transition={{ duration: 0.2 }}
-          className="text-slate-700"
+          className="text-sm text-slate-700"
         >
           {frame ? frame.message : "「実行」を押すとプログラムが動き出します"}
         </motion.p>

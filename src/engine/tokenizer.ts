@@ -21,8 +21,9 @@ export type TokenType =
   | "LT" // <
   | "PLUS" // +
   | "MINUS" // -
-  | "TIMES" // ×
-  | "DIVIDE" // ÷
+  | "TIMES" // ×（* も同義）
+  | "DIVIDE" // ÷（整数の商）
+  | "SLASH" // /（実数の除算）
   | "MOD" // %
   | "LPAREN"
   | "RPAREN"
@@ -69,6 +70,8 @@ const KEYWORDS: [string, TokenType][] = [
   ["の間繰り返す", "WHILE"],
   ["そうでなくもし", "ELSEIF"],
   ["そうでなければ", "ELSE"],
+  ["かつ", "AND"],
+  ["または", "OR"],
   ["表示する", "PRINT"],
   ["ならば", "NARABA"],
   ["もし", "MOSHI"],
@@ -178,10 +181,15 @@ function tokenizeContent(
       continue;
     }
 
-    // 数値
+    // 数値（整数、および 0.5 のような小数）
     if (isDigit(ch)) {
       let j = i;
       while (j < content.length && isDigit(content[j])) j++;
+      // 小数点の直後が数字のときだけ小数として取り込む（"1." や範囲添字と衝突させない）
+      if (content[j] === "." && isDigit(content[j + 1])) {
+        j++;
+        while (j < content.length && isDigit(content[j])) j++;
+      }
       push("NUMBER", content.slice(i, j), start, j);
       i = j;
       continue;
@@ -225,7 +233,9 @@ function tokenizeContent(
       "+": "PLUS",
       "-": "MINUS",
       "×": "TIMES",
+      "*": "TIMES",
       "÷": "DIVIDE",
+      "/": "SLASH",
       "%": "MOD",
       "(": "LPAREN",
       ")": "RPAREN",

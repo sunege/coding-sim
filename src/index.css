@@ -8,6 +8,11 @@ body,
   height: 100%;
 }
 
+/* 全体を1段階小さく。Tailwind の rem 基準（文字・余白・箱）が一律に縮む */
+html {
+  font-size: 14px;
+}
+
 body {
   margin: 0;
   background-color: #f1f5f9;
