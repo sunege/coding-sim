@@ -148,7 +148,9 @@ function HelpButton({
           align === "right" ? "right-0" : "left-0"
         } bottom-full mb-1 hidden group-hover:block z-30 w-max max-w-xs rounded bg-slate-800 text-white shadow-lg p-2`}
       >
-        <span className="block font-mono text-xs whitespace-pre leading-relaxed">{code}</span>
+        <span className="block font-mono text-xs whitespace-pre-wrap break-words leading-relaxed">
+          {code}
+        </span>
         {desc && <span className="block mt-1 text-xs text-slate-300">{desc}</span>}
       </span>
     </span>
@@ -309,7 +311,7 @@ export default function CodeEditor() {
       </div>
 
       {/* 入力補助（右列。狭い画面ではエディタの下） */}
-      <aside className="bg-white rounded-xl border border-slate-200 p-3 shrink-0 lg:w-72 lg:overflow-y-auto">
+      <aside className="bg-white rounded-xl border border-slate-200 p-3 shrink-0 lg:w-72">
         <h2 className="text-sm font-bold text-slate-600 mb-2">
           構文の入力補助
           <span className="block font-normal text-xs text-slate-400 mt-0.5">
@@ -327,6 +329,7 @@ export default function CodeEditor() {
                   label={t.label}
                   color="sky"
                   code={t.lines.join("\n")}
+                  align="right"
                   onClick={() => insertTemplate(t)}
                 />
               ))}
@@ -342,6 +345,7 @@ export default function CodeEditor() {
                   label={t.label}
                   color="emerald"
                   code={t.lines.join("\n")}
+                  align="right"
                   onClick={() => insertTemplate(t)}
                 />
               ))}
