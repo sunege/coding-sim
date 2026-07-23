@@ -12,11 +12,12 @@ export function compile(source: string, arrayBase: 0 | 1 = 0): CompileResult {
     const frames = interpret(ast, arrayBase);
     return { frames };
   } catch (e) {
-    if (
-      e instanceof TokenizeError ||
-      e instanceof ParseError ||
-      e instanceof RuntimeError
-    ) {
+    // 実行時エラーは停止までのフレームを残す（どこまで実行してなぜ失敗したかを見せる）
+    if (e instanceof RuntimeError) {
+      return { frames: e.frames ?? [], error: { line: e.line, message: e.message } };
+    }
+    // 字句・構文エラーはそもそも実行前なのでフレームは無い
+    if (e instanceof TokenizeError || e instanceof ParseError) {
       return { frames: [], error: { line: e.line, message: e.message } };
     }
     return {

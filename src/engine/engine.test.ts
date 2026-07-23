@@ -347,6 +347,23 @@ x = A[1]`;
     const { error } = compile(`A = [1, 2]\nx = A[0]`, 1);
     expect(error?.message).toContain("範囲外");
   });
+  it("範囲外エラーは有効な添字の範囲を示す", () => {
+    const { error } = compile(`A = [1, 2, 3, 4]\nx = A[5]`, 1);
+    expect(error?.message).toContain("A の添字は 1〜4");
+  });
+  it("実行時エラーは停止までのフレームと Error フレームを残す", () => {
+    // ループで添字が範囲を超えて停止する。停止までの実行過程と最終エラーフレームが残る。
+    const src = `A = [10, 20, 30]\ni を 1 から 5 まで 1 ずつ増やしながら繰り返す:\n  x = A[i]`;
+    const { frames, error } = compile(src, 1);
+    expect(error?.message).toContain("範囲外");
+    expect(frames.length).toBeGreaterThan(0);
+    const errFrame = last(frames);
+    expect(errFrame.animation?.type).toBe("Error");
+    expect(errFrame.currentLine).toBe(3); // エラーの起きた行
+    // 停止直前の状態が見える：範囲を超えた添字 i=4 が変数に残っている
+    expect(errFrame.variables.i).toBe(4);
+    expect(errFrame.arrays.A).toEqual([10, 20, 30]);
+  });
 });
 
 describe("ハイライト範囲(span)", () => {

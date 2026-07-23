@@ -69,6 +69,8 @@ export type AnimationEvent =
       refArrays?: string[];
     }
   | { type: "Output"; text: string; refVars?: string[]; refCells?: RefCell[]; refArrays?: string[] }
+  // 実行時エラーで停止した地点（この行・この状態で失敗した、を示す）
+  | { type: "Error"; message: string; refVars?: string[]; refCells?: RefCell[]; refArrays?: string[] }
   // 代入の右辺が計算式のとき、計算過程を見せる
   | {
       type: "Calculation";

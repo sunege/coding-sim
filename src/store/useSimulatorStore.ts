@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { compile } from "../engine";
 import { ExecutionFrame, PseudoError } from "../types";
 import {
+  answerSource,
   BUILTIN_CATALOGS,
   Catalog,
   DEFAULT_SOURCE,
@@ -10,6 +11,27 @@ import {
   resolveBlanks,
   Sample,
 } from "../samples";
+
+// 穴埋めの「答え合わせ」＝出力照合の診断結果。
+// correct: 正解版と同じ出力。error: 選択したコードが実行時エラー。mismatch: 実行できたが出力が違う。
+export type BlankDiagnosis =
+  | { kind: "correct"; output: string[] }
+  | {
+      kind: "error";
+      line: number;
+      message: string;
+      expected: string[];
+    }
+  | { kind: "mismatch"; expected: string[]; actual: string[]; firstDiff: number };
+
+// 2つの出力配列が最初に食い違う位置（0始まり）。一致していれば -1。
+function firstDiffIndex(a: string[], b: string[]): number {
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    if (a[i] !== b[i]) return i;
+  }
+  return -1;
+}
 import {
   addImportedSet,
   getImportedCatalogs,
@@ -33,6 +55,7 @@ interface SimulatorState {
   arrayBase: 0 | 1; // 配列の添字の始まり
   activeSample: Sample | null; // 現在読み込んでいる問題（リード文・選択肢の表示に使う）
   blankSelections: (number | null)[]; // 穴埋めの各空欄で選んだ選択肢（null=未選択）
+  blankCheck: BlankDiagnosis | null; // 直近の答え合わせ（出力照合）の結果。選び直しで無効化
   catalogs: Catalog[]; // 学習コース・特別講座・読み込んだ問題集（切替単位）
   activeCatalogId: string; // 現在選んでいるカタログ
 
@@ -40,6 +63,7 @@ interface SimulatorState {
   editSource: (source: string) => void; // 表示中の問題のコードを編集する（問題表示は保持）
   loadSample: (id: string) => void;
   setBlank: (index: number, option: number) => void; // 穴埋めの空欄に選択肢を挿入する
+  checkBlanks: () => void; // 現在の選択で実行し、正解版の出力と照合して blankCheck に診断を入れる
   setActiveCatalog: (id: string) => void; // カタログを切り替え、先頭の問題を読み込む
   nextProblem: () => void; // 同じカタログ内で次の問題へ
   prevProblem: () => void; // 同じカタログ内で前の問題へ
@@ -68,6 +92,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
   arrayBase: 0,
   activeSample: null,
   blankSelections: [],
+  blankCheck: null,
   catalogs: buildCatalogs(),
   activeCatalogId: BUILTIN_CATALOGS[0].id,
 
@@ -81,6 +106,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
       error: null,
       activeSample: null,
       blankSelections: [],
+      blankCheck: null,
     }),
 
   // 表示中の問題のコードを編集/実行に戻す。問題文は表示したまま（解いている最中のため）
@@ -111,6 +137,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
         ? new Array(sample.blanks!.length).fill(null)
         : [],
       activeCatalogId: catalogId,
+      blankCheck: null,
       isPlaying: false,
       frames: [],
       currentStep: 0,
@@ -128,10 +155,59 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
     set({
       blankSelections: selections,
       source,
+      blankCheck: null, // 選び直したら前回の答え合わせは無効
       isPlaying: false,
       frames: [],
       currentStep: 0,
       error: null,
+    });
+  },
+
+  // 現在の選択でコンパイル・実行し、正解版（answerSource）の出力と照合して診断を作る。
+  // 判定は「答えキーとの一致」ではなく「プログラムの振る舞い（出力）」に基づく。
+  checkBlanks: () => {
+    const { activeSample, source, arrayBase, blankSelections } = get();
+    if (!activeSample?.blanks) return;
+    if (blankSelections.some((s) => s == null)) return; // 未選択があれば照合しない
+    // 正解版の期待出力（テストと同じ経路なので信頼できる）
+    const golden = compile(answerSource(activeSample), arrayBase);
+    const expected = golden.frames.length
+      ? golden.frames[golden.frames.length - 1].output
+      : [];
+    // 現在の選択で実行
+    const result = compile(source, arrayBase);
+    if (result.error) {
+      // 実行時エラー。停止までのフレームを読み込むが、いきなりエラー地点へ飛ばさず
+      // 最初のフレームから開始する（▶ や1ステップで進めながら、どこで・なぜ止まるかを自分で追える）。
+      // どの空欄が原因かは自動判定しない：エラーの起きた行の空欄が真犯人とは限らないため。
+      set({
+        blankCheck: {
+          kind: "error",
+          line: result.error.line,
+          message: result.error.message,
+          expected,
+        },
+        error: result.error,
+        frames: result.frames,
+        currentStep: 0,
+        isPlaying: false,
+      });
+      return;
+    }
+    const actual = result.frames.length
+      ? result.frames[result.frames.length - 1].output
+      : [];
+    const firstDiff = firstDiffIndex(expected, actual);
+    set({
+      blankCheck:
+        firstDiff === -1
+          ? { kind: "correct", output: actual }
+          : { kind: "mismatch", expected, actual, firstDiff },
+      // 実行できたのでフレームを読み込み、そのままステップ実行で観察できるようにする
+      frames: result.frames,
+      currentStep: 0,
+      error: null,
+      isPlaying: false,
     });
   },
 
@@ -197,7 +273,14 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
     }
     const result = compile(get().source, get().arrayBase);
     if (result.error) {
-      set({ error: result.error, frames: [], currentStep: 0, isPlaying: false });
+      // エラーでも停止までのフレームがあれば読み込み、エラーの起きた地点に立たせる
+      const frames = result.frames;
+      set({
+        error: result.error,
+        frames,
+        currentStep: frames.length ? frames.length - 1 : 0,
+        isPlaying: false,
+      });
       return false;
     }
     // 読み込むだけ。最初のフレーム(プログラム開始)で停止しておく

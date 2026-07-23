@@ -4,6 +4,8 @@ import { Program, Stmt, Expr, exprToString, isComputation } from "./ast";
 import { AnimationEvent, ExecutionFrame, RefCell, Span, Value } from "../types";
 
 export class RuntimeError extends Error {
+  // エラーで停止するまでに生成したフレーム列（実行過程の可視化に使う）
+  frames?: ExecutionFrame[];
   constructor(public line: number, message: string) {
     super(message);
     this.name = "RuntimeError";
@@ -46,7 +48,20 @@ class Interpreter {
 
   run(program: Program): ExecutionFrame[] {
     this.pushFrame(0, "プログラムを開始します");
-    this.execBlock(program);
+    try {
+      this.execBlock(program);
+    } catch (e) {
+      if (e instanceof RuntimeError) {
+        // 失敗した行・その時点の状態を1フレーム残す（直前までの実行過程も frames に残っている）。
+        // これで「エラーの起きた行まで実行して、なぜ失敗したかを見る」ことができる。
+        this.pushFrame(e.line, `エラーで停止しました：${e.message}`, {
+          type: "Error",
+          message: e.message,
+        });
+        e.frames = this.frames;
+      }
+      throw e;
+    }
     this.pushFrame(0, "プログラムが終了しました");
     return this.frames;
   }
@@ -346,7 +361,13 @@ class Interpreter {
   private arrayPos(name: string, arr: Value[], userIdx: number, line: number): number {
     const pos = userIdx - this.base;
     if (pos < 0 || pos >= arr.length) {
-      throw new RuntimeError(line, `${name}[${userIdx}] は範囲外です`);
+      // なぜ範囲外なのかが分かるよう、有効な添字の範囲を添える
+      const lo = this.base;
+      const hi = this.base + arr.length - 1;
+      throw new RuntimeError(
+        line,
+        `${name}[${userIdx}] は範囲外です（${name} の添字は ${lo}〜${hi}）`,
+      );
     }
     return pos;
   }
