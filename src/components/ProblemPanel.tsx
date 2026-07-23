@@ -157,7 +157,7 @@ export default function ProblemPanel({ onHide }: { onHide?: () => void }) {
                   >
                     <div className="text-xs font-medium text-slate-600 mb-1 flex items-center gap-1">
                       <span className="inline-flex items-center justify-center rounded bg-amber-100 text-amber-700 border border-amber-300 px-1 font-mono">
-                        【{bi + 1}】
+                        【{b.no ?? bi + 1}】
                       </span>
                       <span className="truncate">{b.label}</span>
                       {allRight && <span className="text-emerald-600">✓</span>}

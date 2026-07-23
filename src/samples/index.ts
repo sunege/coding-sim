@@ -5,6 +5,8 @@ export interface Blank {
   label: string; // 例: "空欄1"
   options: string[]; // 選択肢テキスト（①②③…の順）
   answer?: number; // 正解の選択肢番号（0始まり・任意）
+  no?: number; // source 中のマーカー番号＆表示番号（未指定なら配列index+1）。
+  // 前半で答えた空欄を確定値にした後半で、残りを PDF と同じ【4】【5】等で見せるために使う。
 }
 
 export interface Sample {
@@ -792,7 +794,10 @@ export function resolveBlanks(
   selections: (number | null)[],
 ): string {
   return template.replace(blankMarkerRegex(), (_m, n: string) => {
-    const i = Number(n) - 1;
+    const num = Number(n);
+    // マーカー番号 → blanks の位置（no を尊重。未指定なら index+1 なので従来どおり）
+    const i = blanks.findIndex((b, idx) => (b.no ?? idx + 1) === num);
+    if (i < 0) return `【${n}】`;
     const sel = selections[i];
     if (sel == null || !blanks[i]) return `【${n}】`;
     return blanks[i].options[sel] ?? `【${n}】`;
