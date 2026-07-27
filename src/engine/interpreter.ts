@@ -187,6 +187,38 @@ class Interpreter {
   }
 
   // 複数の式の参照をまとめる
+  // 表示する(...) の引数1つ分の計算ステップ。真偽値になる式は判定として見せる。
+  private emitPrintArgStep(line: number, expr: Expr, value: EvalValue, span: Span) {
+    if (!isComputation(expr)) return;
+    if (Array.isArray(value)) return; // 配列を返す式は「計算」として見せない
+    const original = exprToString(expr);
+    const substituted = this.substitute(expr);
+    const refs = this.collectRefs(expr);
+    if (typeof value === "boolean") {
+      this.pushFrame(line, `${original} → ${substituted} → ${value ? "真" : "偽"}`, {
+        type: "Comparison",
+        expr: original,
+        substituted,
+        result: value,
+        span,
+        refVars: refs.vars,
+        refCells: refs.cells,
+        refArrays: refs.arrays,
+      });
+      return;
+    }
+    this.pushFrame(line, `${original} を計算します（${substituted} = ${fmt(value)}）`, {
+      type: "Calculation",
+      expr: original,
+      substituted,
+      result: value,
+      span,
+      refVars: refs.vars,
+      refCells: refs.cells,
+      refArrays: refs.arrays,
+    });
+  }
+
   private collectRefsAll(exprs: Expr[]): Refs {
     const out: Refs = { vars: [], cells: [], arrays: [] };
     for (const e of exprs) {
@@ -427,6 +459,10 @@ class Interpreter {
         : this.evaluate(a)
     );
     this.flushReads(stmt.line);
+    // 表示の前に、引数が計算式なら「計算します」の1ステップを挟む（計算・判定エリアに出す）
+    stmt.args.forEach((a, k) => {
+      this.emitPrintArgStep(stmt.line, a, parts[k], stmt.argSpans[k]);
+    });
     const text = parts.map((p) => fmt(p)).join("");
     this.output.push(text);
     const refs = this.collectRefsAll(stmt.args); // 表示する(...) が参照する変数・配列（青）

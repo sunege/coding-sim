@@ -13,11 +13,12 @@ export default function OutputPanel() {
   }, [output.length, currentStep]);
 
   return (
-    <div>
-      <h2 className="text-sm font-bold text-slate-600 mb-2">表示</h2>
+    // 親（表示ペイン）の高さはドラッグで変わるので、出力ボックスは残りを埋める
+    <div className="h-full min-h-0 flex flex-col">
+      <h2 className="text-sm font-bold text-slate-600 mb-2 shrink-0">表示</h2>
       <div
         ref={ref}
-        className="font-mono text-sm leading-5 bg-slate-800 text-emerald-300 rounded-lg px-3 py-2 h-24 overflow-y-auto whitespace-pre-wrap"
+        className="flex-1 min-h-0 font-mono text-sm leading-5 bg-slate-800 text-emerald-300 rounded-lg px-3 py-2 overflow-y-auto whitespace-pre-wrap"
       >
         {output.length === 0 ? (
           <span className="text-slate-500">（出力なし）</span>

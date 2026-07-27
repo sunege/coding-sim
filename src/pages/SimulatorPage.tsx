@@ -75,6 +75,12 @@ export default function SimulatorPage() {
     max: 480,
     edge: "right",
   });
+  // コード｜表示 の上下分割（表示側の高さをドラッグで変える。コードは残りを使う）
+  const outputRow = useResizablePanel("split.output", 148, {
+    min: 88,
+    max: 560,
+    edge: "bottom",
+  });
 
   // 現在編集中のコード名（プリセット名／保存名）と、保存済み一覧
   const [currentName, setCurrentName] = useState<string | null>(null);
@@ -359,7 +365,7 @@ export default function SimulatorPage() {
             <>
               <div
                 className="shrink-0 overflow-y-auto max-h-[34vh] lg:max-h-none"
-                style={isWide ? { width: problemCol.width } : undefined}
+                style={isWide ? { width: problemCol.size } : undefined}
               >
                 <ProblemPanel onHide={() => setProblemOpen(false)} />
               </div>
@@ -385,12 +391,20 @@ export default function SimulatorPage() {
           {running ? (
             // 実行モード: コード＋表示 ／ 状態パネル（横に余裕があれば右列、狭ければ下に積む）
             <div className="flex-1 min-h-0 min-w-0 flex flex-col lg:flex-row gap-3">
-              {/* コード（できるだけ多くの行を表示）＋ 表示 */}
-              <div className="flex-1 min-w-0 min-h-0 flex flex-col gap-3">
-                <section className="flex-1 min-h-[52vh] lg:min-h-0 bg-white rounded-xl border border-slate-200 p-3 flex flex-col">
+              {/* コード（できるだけ多くの行を表示）＋ 表示。仕切りのドラッグで配分を変えられる */}
+              <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+                <section className="flex-1 min-h-[30vh] lg:min-h-0 bg-white rounded-xl border border-slate-200 p-3 flex flex-col">
                   <CodePanel />
                 </section>
-                <div className="shrink-0 bg-white rounded-xl border border-slate-200 p-3">
+                {/* コード｜表示 の仕切り（ドラッグで高さを変える） */}
+                <ResizeHandleRow
+                  onPointerDown={outputRow.onPointerDown}
+                  title="コードと表示の高さを変更"
+                />
+                <div
+                  className="shrink-0 bg-white rounded-xl border border-slate-200 p-3 flex flex-col min-h-0"
+                  style={{ height: outputRow.size }}
+                >
                   <OutputPanel />
                 </div>
               </div>
@@ -402,7 +416,7 @@ export default function SimulatorPage() {
                   最上部に実行中の行を抜き出して置き、視線を右パネル内で完結させる。 */}
               <div
                 className="shrink-0 min-w-0 overflow-y-auto flex flex-col gap-2 pr-1"
-                style={isWide ? { width: statusCol.width } : undefined}
+                style={isWide ? { width: statusCol.size } : undefined}
               >
                 <div className="shrink-0 sticky top-0 z-10">
                   <CurrentLinePanel />
@@ -479,6 +493,27 @@ function ResizeHandle({
       className="hidden lg:flex shrink-0 w-2 -mx-1 cursor-col-resize items-center justify-center group touch-none"
     >
       <div className="w-1 h-16 rounded-full bg-slate-300 group-hover:bg-amber-400 transition-colors" />
+    </div>
+  );
+}
+
+// 上下に積んだパネル間のドラッグ用の仕切り（コード｜表示）
+function ResizeHandleRow({
+  onPointerDown,
+  title,
+}: {
+  onPointerDown: (e: React.PointerEvent) => void;
+  title?: string;
+}) {
+  return (
+    <div
+      onPointerDown={onPointerDown}
+      title={title}
+      role="separator"
+      aria-orientation="horizontal"
+      className="shrink-0 h-3 flex cursor-row-resize items-center justify-center group touch-none"
+    >
+      <div className="h-1 w-16 rounded-full bg-slate-300 group-hover:bg-amber-400 transition-colors" />
     </div>
   );
 }

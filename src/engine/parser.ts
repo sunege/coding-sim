@@ -235,16 +235,22 @@ class Parser {
     const tok = this.expect("PRINT", "「表示する」");
     this.expect("LPAREN", "「(」");
     const args: Expr[] = [];
+    const argSpans: [number, number][] = [];
+    const pushArg = () => {
+      const { expr, span } = this.parseExprSpan();
+      args.push(expr);
+      argSpans.push(span);
+    };
     if (!this.at("RPAREN")) {
-      args.push(this.parseExpr());
+      pushArg();
       while (this.at("COMMA")) {
         this.advance();
-        args.push(this.parseExpr());
+        pushArg();
       }
     }
     this.expect("RPAREN", "「)」");
     this.expect("NEWLINE", "改行");
-    return { kind: "Print", line: tok.line, args };
+    return { kind: "Print", line: tok.line, args, argSpans };
   }
 
   // ---- 式（優先順位順） ----

@@ -251,6 +251,51 @@ y = x`;
     const { frames } = compile(src);
     expect(frames.some((f) => f.animation?.type === "Calculation")).toBe(false);
   });
+  it("表示する(a + b) は表示の前に計算フレームを挟む", () => {
+    const src = `a = 3
+b = 4
+表示する(a + b)`;
+    const { frames } = compile(src);
+    const ci = frames.findIndex((f) => f.animation?.type === "Calculation");
+    const oi = frames.findIndex((f) => f.animation?.type === "Output");
+    expect(ci).toBeGreaterThanOrEqual(0);
+    expect(ci).toBeLessThan(oi); // 計算 → 表示 の順
+    const anim = frames[ci].animation as {
+      expr: string;
+      substituted: string;
+      result: number;
+      span: [number, number];
+    };
+    expect(anim.expr).toBe("a + b");
+    expect(anim.substituted).toBe("3 + 4");
+    expect(anim.result).toBe(7);
+    // span は引数の式だけを指す（"表示する(" の後ろから ")" の手前まで）
+    expect(src.split("\n")[2].slice(anim.span[0], anim.span[1])).toBe("a + b");
+    expect(last(frames).output).toEqual(["7"]);
+  });
+  it("表示する(x) のように計算でない引数では計算フレームを作らない", () => {
+    const { frames } = compile(`A = [10, 20]\nx = 5\n表示する(x, A[0], A)`);
+    expect(
+      frames.filter((f) => f.animation?.type === "Calculation").length
+    ).toBe(0);
+  });
+  it("表示する の引数が真偽値になる式なら判定フレームになる", () => {
+    const { frames } = compile(`a = 3\n表示する(a > 1)`);
+    const cmp = frames.find((f) => f.animation?.type === "Comparison")!.animation as {
+      substituted: string;
+      result: boolean;
+    };
+    expect(cmp.substituted).toBe("3 > 1");
+    expect(cmp.result).toBe(true);
+  });
+  it("表示する の引数が複数の計算式なら引数ごとに計算フレームを作る", () => {
+    const { frames } = compile(`a = 3\nb = 4\n表示する(a + b, "/", a × b)`);
+    const calcs = frames
+      .filter((f) => f.animation?.type === "Calculation")
+      .map((f) => (f.animation as { substituted: string }).substituted);
+    expect(calcs).toEqual(["3 + 4", "3 × 4"]);
+    expect(last(frames).output).toEqual(["7/12"]);
+  });
 });
 
 describe("2次元配列", () => {

@@ -67,6 +67,7 @@ export interface PrintStmt {
   kind: "Print";
   line: number;
   args: Expr[];
+  argSpans: Span[]; // 各引数の列範囲（計算過程の強調用。args と同じ順序・長さ）
 }
 
 export type Expr =
