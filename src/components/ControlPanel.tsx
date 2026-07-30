@@ -31,7 +31,7 @@ export default function ControlPanel() {
       <button
         onClick={prev}
         disabled={!hasFrames || atStart}
-        title="1ステップ戻る"
+        title="1ステップ戻る（←キー）"
         className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-base font-bold text-amber-700 bg-white border-2 border-amber-400 hover:bg-amber-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
         <span className="text-lg leading-none">◀</span>1ステップ
@@ -41,7 +41,7 @@ export default function ControlPanel() {
       <button
         onClick={next}
         disabled={atEnd}
-        title="1ステップ進める"
+        title="1ステップ進める（→キー）"
         className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-lg text-base font-bold text-white bg-amber-500 hover:bg-amber-600 shadow-sm ring-2 ring-amber-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:ring-0"
       >
         1ステップ<span className="text-lg leading-none">▶</span>

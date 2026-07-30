@@ -11,6 +11,7 @@ import ProblemPanel from "../components/ProblemPanel";
 import CurrentLinePanel from "../components/CurrentLinePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayback } from "../hooks/usePlayback";
+import { useStepKeys } from "../hooks/useStepKeys";
 import { useMediaQuery, useResizablePanel } from "../hooks/useResizable";
 import { useSimulatorStore } from "../store/useSimulatorStore";
 import { groupSamples, isInteractiveBlanks } from "../samples";
@@ -24,6 +25,7 @@ import {
 
 export default function SimulatorPage() {
   usePlayback();
+  useStepKeys(); // ← → で1ステップ戻る/進む
   const loadSample = useSimulatorStore((s) => s.loadSample);
   const setSource = useSimulatorStore((s) => s.setSource);
   const source = useSimulatorStore((s) => s.source);
